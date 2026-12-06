@@ -38,10 +38,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/bbal10/django-js"
-Repository = "https://github.com/bbal10/django-js"
-Issues = "https://github.com/bbal10/django-js/issues"
-Changelog = "https://github.com/bbal10/django-js/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/bbal10/django-vite-kit"
+Repository = "https://github.com/bbal10/django-vite-kit"
+Issues = "https://github.com/bbal10/django-vite-kit/issues"
+Changelog = "https://github.com/bbal10/django-vite-kit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
