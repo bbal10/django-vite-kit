@@ -51,11 +51,11 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/djvite"]
+packages = ["src/django_vite_kit"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-    "src/djvite",
+    "src/django_vite_kit",
     "tests",
     "README.md",
     "CHANGELOG.md",

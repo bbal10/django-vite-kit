@@ -1,4 +1,4 @@
-"""Django system checks for djvite configuration and production readiness."""
+"""Django system checks for django-vite-kit configuration and production readiness."""
 
 from __future__ import annotations
 
@@ -8,25 +8,25 @@ from typing import Any
 from django.conf import settings
 from django.core.checks import CheckMessage, Error, Tags, Warning, register
 
-from djvite.conf import get_config
-from djvite.manifest import ViteManifestError, get_manifest
+from django_vite_kit.conf import get_config
+from django_vite_kit.manifest import ViteManifestError, get_manifest
 
 
 @register(Tags.staticfiles)
-def check_djvite_settings(
+def check_django_vite_kit_settings(
     app_configs: Iterable[Any] | None = None,
     **kwargs: Any,
 ) -> list[CheckMessage]:
-    """Validate general djvite settings."""
+    """Validate general django-vite-kit settings."""
     messages: list[CheckMessage] = []
 
     static_url = getattr(settings, "STATIC_URL", None)
     if not static_url:
         messages.append(
             Warning(
-                "STATIC_URL is not configured; djvite production static asset URLs may not resolve.",
+                "STATIC_URL is not configured; django-vite-kit production static asset URLs may not resolve.",
                 hint="Set STATIC_URL (e.g. '/static/') in your Django settings.",
-                id="djvite.W003",
+                id="django_vite_kit.W003",
             )
         )
 
@@ -34,22 +34,22 @@ def check_djvite_settings(
 
 
 @register(Tags.security, deploy=True)
-def check_djvite_deploy(
+def check_django_vite_kit_deploy(
     app_configs: Iterable[Any] | None = None,
     **kwargs: Any,
 ) -> list[CheckMessage]:
-    """Validate djvite production deployment readiness (`manage.py check --deploy`)."""
+    """Validate django-vite-kit production deployment readiness (`manage.py check --deploy`)."""
     messages: list[CheckMessage] = []
 
-    if get_config("DJVITE_DEV_MODE"):
+    if get_config("DJANGO_VITE_KIT_DEV_MODE"):
         messages.append(
             Warning(
-                "DJVITE_DEV_MODE is enabled in a deployment check.",
+                "DJANGO_VITE_KIT_DEV_MODE is enabled in a deployment check.",
                 hint=(
-                    "Set DJVITE_DEV_MODE = False (or DEBUG = False) in production so Django "
+                    "Set DJANGO_VITE_KIT_DEV_MODE = False (or DEBUG = False) in production so Django "
                     "serves built Vite assets from manifest.json instead of the Vite dev server."
                 ),
-                id="djvite.W001",
+                id="django_vite_kit.W001",
             )
         )
         return messages
@@ -62,9 +62,9 @@ def check_djvite_deploy(
                 f"Vite production manifest is unavailable: {exc}",
                 hint=(
                     "Run `python manage.py vite build` before deploying, or verify "
-                    "DJVITE_MANIFEST_PATH points to the built manifest.json."
+                    "DJANGO_VITE_KIT_MANIFEST_PATH points to the built manifest.json."
                 ),
-                id="djvite.E001",
+                id="django_vite_kit.E001",
             )
         )
 

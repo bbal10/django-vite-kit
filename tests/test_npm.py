@@ -2,12 +2,12 @@ import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from djvite.npm import NpmManager, NpmPackageSpec, parse_npm_package_spec
+from django_vite_kit.npm import NpmManager, NpmPackageSpec, parse_npm_package_spec
 
 
 def test_is_npm_installed_true(tmp_path: Path) -> None:
     manager = NpmManager(cwd=tmp_path, npm_bin="npm")
-    with patch("djvite.npm.subprocess.run") as mock_run:
+    with patch("django_vite_kit.npm.subprocess.run") as mock_run:
         mock_run.return_value = MagicMock(returncode=0)
         assert manager.is_npm_installed() is True
         mock_run.assert_called_once_with(
@@ -19,7 +19,7 @@ def test_is_npm_installed_true(tmp_path: Path) -> None:
 
 def test_is_npm_installed_false_when_missing(tmp_path: Path) -> None:
     manager = NpmManager(cwd=tmp_path, npm_bin="missing-npm")
-    with patch("djvite.npm.subprocess.run", side_effect=FileNotFoundError):
+    with patch("django_vite_kit.npm.subprocess.run", side_effect=FileNotFoundError):
         assert manager.is_npm_installed() is False
 
 
@@ -27,7 +27,7 @@ def test_npm_install_and_build_invoke_expected_commands(tmp_path: Path) -> None:
     manager = NpmManager(cwd=tmp_path, npm_bin="npm")
     with (
         patch.object(manager, "is_npm_installed", return_value=True),
-        patch("djvite.npm.subprocess.run") as mock_run,
+        patch("django_vite_kit.npm.subprocess.run") as mock_run,
     ):
         assert manager.npm_install() is True
         assert manager.npm_run_build() is True
@@ -48,7 +48,7 @@ def test_run_command_returns_false_on_error(tmp_path: Path) -> None:
     with (
         patch.object(manager, "is_npm_installed", return_value=True),
         patch(
-            "djvite.npm.subprocess.run",
+            "django_vite_kit.npm.subprocess.run",
             side_effect=subprocess.CalledProcessError(returncode=1, cmd=["npm", "run", "build"]),
         ),
     ):

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class PresetDefinition:
-    """Declarative definition for a djvite JavaScript library preset."""
+    """Declarative definition for a django-vite-kit JavaScript library preset."""
 
     name: str
     description: str
@@ -28,10 +28,10 @@ PRESETS: dict[str, PresetDefinition] = {
             "Alpine.plugin(focus)\n"
             "Alpine.plugin(collapse)\n"
             "window.Alpine = Alpine\n"
-            "let __djviteAlpineStarted = false\n"
+            "let __djangoViteKitAlpineStarted = false\n"
             "queueMicrotask(() => {\n"
-            "  if (!__djviteAlpineStarted) {\n"
-            "    __djviteAlpineStarted = true\n"
+            "  if (!__djangoViteKitAlpineStarted) {\n"
+            "    __djangoViteKitAlpineStarted = true\n"
             "    Alpine.start()\n"
             "  }\n"
             "})\n"
@@ -82,13 +82,13 @@ PRESETS: dict[str, PresetDefinition] = {
         code=(
             "import { createIcons, icons } from 'lucide'\n"
             "window.lucide = { createIcons, icons }\n"
-            "const __djviteRenderLucide = () => createIcons({ icons })\n"
+            "const __djangoViteKitRenderLucide = () => createIcons({ icons })\n"
             "if (document.readyState === 'loading') {\n"
-            "  document.addEventListener('DOMContentLoaded', __djviteRenderLucide)\n"
+            "  document.addEventListener('DOMContentLoaded', __djangoViteKitRenderLucide)\n"
             "} else {\n"
-            "  __djviteRenderLucide()\n"
+            "  __djangoViteKitRenderLucide()\n"
             "}\n"
-            "document.addEventListener('htmx:afterSwap', __djviteRenderLucide)\n"
+            "document.addEventListener('htmx:afterSwap', __djangoViteKitRenderLucide)\n"
         ),
         window_types=(
             "lucide: { createIcons: typeof import('lucide').createIcons; icons: typeof import('lucide').icons }",

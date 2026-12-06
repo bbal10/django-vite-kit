@@ -1,10 +1,10 @@
-# djvite
+# django-vite-kit
 
 A Django package that makes it effortless to install, configure, and use **JavaScript libraries** and **Tailwind CSS v4** in Django templates — powered by **Vite**.
 
-## Why djvite?
+## Why django-vite-kit?
 
-Using npm JavaScript libraries in Django usually means fighting bundlers, wiring CSRF tokens, exposing globals, or writing unsafe inline `<script>` tags. `djvite` handles the bridge cleanly:
+Using npm JavaScript libraries in Django usually means fighting bundlers, wiring CSRF tokens, exposing globals, or writing unsafe inline `<script>` tags. `django-vite-kit` handles the bridge cleanly:
 
 - **One-command JS library setup**: `manage.py vite add chart.js --expose Chart` or built-in presets (`manage.py vite preset alpine htmx`)
 - **Zero-config Vite + Tailwind CSS v4 scaffolding**: `manage.py vite init`
@@ -20,19 +20,19 @@ pip install django-vite-kit
 uv add django-vite-kit
 ```
 
-Add `djvite` to `INSTALLED_APPS`:
+Add `django_vite_kit` to `INSTALLED_APPS`:
 
 ```python
 INSTALLED_APPS = [
     # ...
-    "djvite",
+    "django_vite_kit",
 ]
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Scaffold Vite + Tailwind CSS v4 + djvite helpers (add --ts for TypeScript)
+# 1. Scaffold Vite + Tailwind CSS v4 + django-vite-kit helpers (add --ts for TypeScript)
 python manage.py vite init
 # or for TypeScript:
 python manage.py vite init --ts
@@ -51,7 +51,7 @@ python manage.py vite dev
 Include assets in your `base.html`:
 
 ```django
-{% load djvite %}
+{% load django_vite_kit %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -80,7 +80,7 @@ Enable one or more presets (`alpine`, `htmx`, `sortable`, `chartjs`, `lucide`):
 python manage.py vite preset alpine htmx lucide
 ```
 
-Each preset installs the required npm packages and generates ready-to-use wiring in `src/djvite.plugins.js` (e.g., automatic `X-CSRFToken` header for HTMX, `Alpine.start()` + plugins for Alpine.js, auto-render on HTMX swaps for Lucide).
+Each preset installs the required npm packages and generates ready-to-use wiring in `src/django-vite-kit.plugins.js` (e.g., automatic `X-CSRFToken` header for HTMX, `Alpine.start()` + plugins for Alpine.js, auto-render on HTMX swaps for Lucide).
 
 ### 2. Add or Remove Any npm Library (`vite add` / `vite remove`)
 
@@ -94,7 +94,7 @@ python manage.py vite add flatpickr --expose flatpickr --css flatpickr/dist/flat
 # Install for direct ES module import only
 python manage.py vite add dayjs
 
-# Remove package (and unregister from djvite.plugins.js)
+# Remove package (and unregister from django-vite-kit.plugins.js)
 python manage.py vite remove flatpickr
 ```
 
@@ -114,7 +114,7 @@ Keep your global bundle small by loading heavy libraries only on the pages that 
 2. Load it in a specific Django template:
    ```django
    {% extends "base.html" %}
-   {% load djvite %}
+   {% load django_vite_kit %}
 
    {% block extra_js %}
        {% vite_entry 'src/dashboard.js' %}
@@ -126,7 +126,7 @@ Keep your global bundle small by loading heavy libraries only on the pages that 
 No inline `<script>` tags needed (100% Content-Security-Policy friendly):
 
 ```django
-{% load djvite %}
+{% load django_vite_kit %}
 {% vite_data chart_series "sales-chart-data" %}
 <canvas id="sales-chart"></canvas>
 ```
@@ -134,7 +134,7 @@ No inline `<script>` tags needed (100% Content-Security-Policy friendly):
 Read it in your Vite JS module:
 
 ```js
-import { getDjangoData, getCsrfToken } from './djvite.js'
+import { getDjangoData, getCsrfToken } from './django-vite-kit.js'
 
 const series = getDjangoData('sales-chart-data', [])
 ```
@@ -150,28 +150,28 @@ python manage.py vite typecheck
 ```
 
 When `tsconfig.json` or `src/index.ts` is present:
-- `DJVITE_JS_ENTRYPOINT` automatically defaults to `src/index.ts`.
-- `vite add` and `vite preset` write to `src/djvite.plugins.ts` and auto-generate `src/djvite.d.ts` with typed `Window` globals (`window.Alpine`, `window.htmx`, `window.Chart`, `window.djvite`, etc.).
-- `getDjangoData<MyType>("element-id")` in `src/djvite.ts` supports full TypeScript generics.
+- `DJANGO_VITE_KIT_JS_ENTRYPOINT` automatically defaults to `src/index.ts`.
+- `vite add` and `vite preset` write to `src/django-vite-kit.plugins.ts` and auto-generate `src/django-vite-kit.d.ts` with typed `Window` globals (`window.Alpine`, `window.htmx`, `window.Chart`, `window.djangoViteKit`, etc.).
+- `getDjangoData<MyType>("element-id")` in `src/django-vite-kit.ts` supports full TypeScript generics.
 
 ## Configuration
 
-All settings are optional. Every `DJVITE_*` setting falls back to its legacy `VITE_*` / `NPM_BIN_PATH` counterpart if not set.
+All settings are optional. Every `DJANGO_VITE_KIT_*` setting falls back to its legacy `DJVITE_*` and `VITE_*` / `NPM_BIN_PATH` counterparts if not set.
 
 | Setting | Fallback | Default | Description |
 | --- | --- | --- | --- |
-| `DJVITE_DEV_MODE` | `VITE_DEV_MODE` | `settings.DEBUG` | Use Vite dev server when `True`, or `manifest.json` when `False`. |
-| `DJVITE_DEV_SERVER_URL` | `VITE_DEV_SERVER_URL` | `"http://localhost:5173"` | Base URL of the running Vite dev server. |
-| `DJVITE_FRONTEND_DIR` | `VITE_FRONTEND_DIR` | `BASE_DIR / "frontend"` | Directory containing `package.json` and `vite.config.js`. |
-| `DJVITE_STATIC_URL_PREFIX` | `VITE_STATIC_URL_PREFIX` | `"dist"` | Prefix under Django staticfiles for Vite build output. |
-| `DJVITE_MANIFEST_PATH` | `VITE_MANIFEST_PATH` | `BASE_DIR / "static" / "dist" / ".vite" / "manifest.json"` | Path to the Vite production `manifest.json`. |
-| `DJVITE_JS_ENTRYPOINT` | `VITE_JS_ENTRYPOINT` | `"{dev_server_url}/src/index.js"` | JS module URL used in dev mode. |
-| `DJVITE_CSS_ENTRYPOINT` | `VITE_CSS_ENTRYPOINT` | `"{dev_server_url}/src/style.css"` | CSS URL used in dev mode. |
-| `DJVITE_NPM_BIN_PATH` | `NPM_BIN_PATH` | `"npm"` | Path to the `npm` executable. |
+| `DJANGO_VITE_KIT_DEV_MODE` | `DJVITE_DEV_MODE`, `VITE_DEV_MODE` | `settings.DEBUG` | Use Vite dev server when `True`, or `manifest.json` when `False`. |
+| `DJANGO_VITE_KIT_DEV_SERVER_URL` | `DJVITE_DEV_SERVER_URL`, `VITE_DEV_SERVER_URL` | `"http://localhost:5173"` | Base URL of the running Vite dev server. |
+| `DJANGO_VITE_KIT_FRONTEND_DIR` | `DJVITE_FRONTEND_DIR`, `VITE_FRONTEND_DIR` | `BASE_DIR / "frontend"` | Directory containing `package.json` and `vite.config.js`. |
+| `DJANGO_VITE_KIT_STATIC_URL_PREFIX` | `DJVITE_STATIC_URL_PREFIX`, `VITE_STATIC_URL_PREFIX` | `"dist"` | Prefix under Django staticfiles for Vite build output. |
+| `DJANGO_VITE_KIT_MANIFEST_PATH` | `DJVITE_MANIFEST_PATH`, `VITE_MANIFEST_PATH` | `BASE_DIR / "static" / "dist" / ".vite" / "manifest.json"` | Path to the Vite production `manifest.json`. |
+| `DJANGO_VITE_KIT_JS_ENTRYPOINT` | `DJVITE_JS_ENTRYPOINT`, `VITE_JS_ENTRYPOINT` | `"{dev_server_url}/src/index.js"` | JS module URL used in dev mode. |
+| `DJANGO_VITE_KIT_CSS_ENTRYPOINT` | `DJVITE_CSS_ENTRYPOINT`, `VITE_CSS_ENTRYPOINT` | `"{dev_server_url}/src/style.css"` | CSS URL used in dev mode. |
+| `DJANGO_VITE_KIT_NPM_BIN_PATH` | `DJVITE_NPM_BIN_PATH`, `NPM_BIN_PATH` | `"npm"` | Path to the `npm` executable. |
 
 ## Management Commands
 
-- `python manage.py vite init [--ts] [--force]` — Scaffold Vite + Tailwind CSS v4 + `djvite.{js,ts}` helpers.
+- `python manage.py vite init [--ts] [--force]` — Scaffold Vite + Tailwind CSS v4 + `django-vite-kit.{js,ts}` helpers.
 - `python manage.py vite install` — Run `npm install`.
 - `python manage.py vite build` — Run `npm run build`.
 - `python manage.py vite dev [--use-honcho]` — Start Vite dev server (or Honcho).
@@ -191,14 +191,14 @@ All settings are optional. Every `DJVITE_*` setting falls back to its legacy `VI
    python manage.py collectstatic --noinput
    ```
 
-2. **Disable dev mode in production** (`DJVITE_DEV_MODE` defaults to `settings.DEBUG`):
+2. **Disable dev mode in production** (`DJANGO_VITE_KIT_DEV_MODE` defaults to `settings.DEBUG`):
 
    ```python
    DEBUG = False
-   DJVITE_DEV_MODE = False
+   DJANGO_VITE_KIT_DEV_MODE = False
    ```
 
-   In production, `djvite` caches `manifest.json` in memory (thread-safe), emits `<link rel="stylesheet">` for CSS (including transitive imports), `<link rel="modulepreload">` for shared JS chunks, and `<script type="module">` for your entrypoint.
+   In production, `django-vite-kit` caches `manifest.json` in memory (thread-safe), emits `<link rel="stylesheet">` for CSS (including transitive imports), `<link rel="modulepreload">` for shared JS chunks, and `<script type="module">` for your entrypoint.
 
 3. **Run Django's deployment checks** before releasing:
 
@@ -206,14 +206,14 @@ All settings are optional. Every `DJVITE_*` setting falls back to its legacy `VI
    python manage.py check --deploy
    ```
 
-   `djvite` registers built-in checks:
-   - `djvite.W001` — warns if `DJVITE_DEV_MODE` is still `True` during `--deploy`.
-   - `djvite.E001` — errors if `manifest.json` is missing or invalid when `DJVITE_DEV_MODE=False`.
-   - `djvite.W003` — warns if `STATIC_URL` is not configured.
+   `django-vite-kit` registers built-in checks:
+   - `django_vite_kit.W001` — warns if `DJANGO_VITE_KIT_DEV_MODE` is still `True` during `--deploy`.
+   - `django_vite_kit.E001` — errors if `manifest.json` is missing or invalid when `DJANGO_VITE_KIT_DEV_MODE=False`.
+   - `django_vite_kit.W003` — warns if `STATIC_URL` is not configured.
 
 4. **Content Security Policy (CSP) Nonce Support**:
 
-   If you use `django-csp` (or any middleware that sets `request.csp_nonce`), `djvite` automatically attaches `nonce="..."` to all rendered `<script>` and `<link>` tags. You can also pass it explicitly:
+   If you use `django-csp` (or any middleware that sets `request.csp_nonce`), `django-vite-kit` automatically attaches `nonce="..."` to all rendered `<script>` and `<link>` tags. You can also pass it explicitly:
 
    ```django
    {% vite_assets nonce=request.csp_nonce %}

@@ -8,7 +8,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from djvite.conf import get_config
+from django_vite_kit.conf import get_config
 
 _NPM_PACKAGE_NAME_RE = re.compile(r"^(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$")
 _MAX_NPM_NAME_LEN = 214
@@ -70,7 +70,7 @@ class NpmManager:
 
     def __init__(self, cwd: str | Path | None = None, npm_bin: str | None = None) -> None:
         self.cwd = Path(cwd) if cwd is not None else Path(os.getcwd())
-        self.npm_bin = npm_bin or get_config("DJVITE_NPM_BIN_PATH")
+        self.npm_bin = npm_bin or get_config("DJANGO_VITE_KIT_NPM_BIN_PATH")
 
     def ensure_cwd_exists(self) -> Path:
         self.cwd.mkdir(parents=True, exist_ok=True)

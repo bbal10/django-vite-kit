@@ -8,8 +8,8 @@ from django import template
 from django.utils.html import format_html, json_script
 from django.utils.safestring import SafeString
 
-from djvite.conf import get_config
-from djvite.manifest import resolve_entry
+from django_vite_kit.conf import get_config
+from django_vite_kit.manifest import resolve_entry
 
 register = template.Library()
 
@@ -35,11 +35,11 @@ def _build_vite_context(
     *,
     csp_nonce: str = "",
 ) -> dict[str, Any]:
-    if get_config("DJVITE_DEV_MODE"):
-        dev_server_url = get_config("DJVITE_DEV_SERVER_URL")
+    if get_config("DJANGO_VITE_KIT_DEV_MODE"):
+        dev_server_url = get_config("DJANGO_VITE_KIT_DEV_SERVER_URL")
         return {
-            "vite_js_entry": get_config("DJVITE_JS_ENTRYPOINT"),
-            "vite_css_entry": get_config("DJVITE_CSS_ENTRYPOINT"),
+            "vite_js_entry": get_config("DJANGO_VITE_KIT_JS_ENTRYPOINT"),
+            "vite_css_entry": get_config("DJANGO_VITE_KIT_CSS_ENTRYPOINT"),
             "vite_hmr": f"{dev_server_url}/@vite/client",
             "js_files": [],
             "css_files": [],
@@ -61,7 +61,7 @@ def _build_vite_context(
     }
 
 
-@register.inclusion_tag("djvite/tags/vite_assets.html", takes_context=True)
+@register.inclusion_tag("django_vite_kit/tags/vite_assets.html", takes_context=True)
 def vite_assets(
     context: template.Context,
     entry: str = "index.html",
@@ -72,7 +72,7 @@ def vite_assets(
     return _build_vite_context(entry=entry, csp_nonce=_resolve_csp_nonce(context, nonce))
 
 
-@register.inclusion_tag("djvite/tags/vite_assets.html", takes_context=True)
+@register.inclusion_tag("django_vite_kit/tags/vite_assets.html", takes_context=True)
 def enable_vite(
     context: template.Context,
     entry: str = "index.html",
@@ -83,7 +83,7 @@ def enable_vite(
     return _build_vite_context(entry=entry, csp_nonce=_resolve_csp_nonce(context, nonce))
 
 
-@register.inclusion_tag("djvite/tags/vite_entry.html", takes_context=True)
+@register.inclusion_tag("django_vite_kit/tags/vite_entry.html", takes_context=True)
 def vite_entry(
     context: template.Context,
     entry: str,
@@ -99,8 +99,8 @@ def vite_entry(
     clean_entry = entry.lstrip("/")
     csp_nonce = _resolve_csp_nonce(context, nonce)
 
-    if get_config("DJVITE_DEV_MODE"):
-        dev_server_url = get_config("DJVITE_DEV_SERVER_URL")
+    if get_config("DJANGO_VITE_KIT_DEV_MODE"):
+        dev_server_url = get_config("DJANGO_VITE_KIT_DEV_SERVER_URL")
         return {
             "django_dev": True,
             "include_hmr": include_hmr,
@@ -129,10 +129,10 @@ def vite_entry(
 
 @register.simple_tag(takes_context=True)
 def vite_hmr_client(context: template.Context, *, nonce: str | None = None) -> str:
-    """Render only the Vite HMR client script tag when ``DJVITE_DEV_MODE`` is enabled."""
-    if not get_config("DJVITE_DEV_MODE"):
+    """Render only the Vite HMR client script tag when ``DJANGO_VITE_KIT_DEV_MODE`` is enabled."""
+    if not get_config("DJANGO_VITE_KIT_DEV_MODE"):
         return ""
-    dev_server_url = get_config("DJVITE_DEV_SERVER_URL")
+    dev_server_url = get_config("DJANGO_VITE_KIT_DEV_SERVER_URL")
     csp_nonce = _resolve_csp_nonce(context, nonce)
     if csp_nonce:
         return format_html(
@@ -150,6 +150,6 @@ def vite_hmr_client(context: template.Context, *, nonce: str | None = None) -> s
 def vite_data(value: Any, element_id: str) -> SafeString:
     """Safely serialize Django context data into a CSP-friendly JSON ``<script>`` tag.
 
-    Read it in JavaScript with ``getDjangoData(elementId)`` from ``./djvite.js``.
+    Read it in JavaScript with ``getDjangoData(elementId)`` from ``./django-vite-kit.js``.
     """
     return json_script(value, element_id)

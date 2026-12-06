@@ -11,11 +11,16 @@ from typing import Any
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
-from djvite.conf import get_config
-from djvite.npm import NpmManager, parse_npm_package_spec
-from djvite.presets import get_preset, list_presets
-from djvite.registry import load_registry, register_package, register_preset, unregister_item
-from djvite.scaffolding import scaffold_frontend
+from django_vite_kit.conf import get_config
+from django_vite_kit.npm import NpmManager, parse_npm_package_spec
+from django_vite_kit.presets import get_preset, list_presets
+from django_vite_kit.registry import (
+    load_registry,
+    register_package,
+    register_preset,
+    unregister_item,
+)
+from django_vite_kit.scaffolding import scaffold_frontend
 
 
 class Command(BaseCommand):
@@ -45,7 +50,7 @@ class Command(BaseCommand):
             "--typescript",
             dest="typescript",
             action="store_true",
-            help="Scaffold a TypeScript setup (tsconfig.json, src/index.ts, djvite.d.ts) when running `init`.",
+            help="Scaffold a TypeScript setup (tsconfig.json, src/index.ts, django-vite-kit.d.ts) when running `init`.",
         )
         parser.add_argument(
             "--use-honcho",
@@ -61,7 +66,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--expose",
             default=None,
-            help="Expose the added JS package globally on `window.<NAME>` in src/djvite.plugins.js.",
+            help="Expose the added JS package globally on `window.<NAME>` in src/django-vite-kit.plugins.js.",
         )
         parser.add_argument(
             "--css",
@@ -93,13 +98,13 @@ class Command(BaseCommand):
             "--dir",
             dest="frontend_dir",
             default=None,
-            help="Override DJVITE_FRONTEND_DIR for this invocation.",
+            help="Override DJANGO_VITE_KIT_FRONTEND_DIR for this invocation.",
         )
 
     def _get_frontend_dir(self, options: dict[str, Any]) -> Path:
         if options.get("frontend_dir"):
             return Path(options["frontend_dir"]).resolve()
-        return Path(get_config("DJVITE_FRONTEND_DIR"))
+        return Path(get_config("DJANGO_VITE_KIT_FRONTEND_DIR"))
 
     def handle(self, *args: Any, **options: Any) -> None:
         subcommand = options["subcommand"]
@@ -147,8 +152,8 @@ class Command(BaseCommand):
 
     def _handle_init(self, frontend_dir: Path, *, typescript: bool, force: bool) -> None:
         static_url = getattr(settings, "STATIC_URL", "/static/") or "/static/"
-        static_prefix = get_config("DJVITE_STATIC_URL_PREFIX")
-        manifest_path = Path(get_config("DJVITE_MANIFEST_PATH"))
+        static_prefix = get_config("DJANGO_VITE_KIT_STATIC_URL_PREFIX")
+        manifest_path = Path(get_config("DJANGO_VITE_KIT_MANIFEST_PATH"))
 
         out_abs = (
             manifest_path.parent.parent
@@ -303,7 +308,7 @@ class Command(BaseCommand):
         if removed_from_registry:
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Removed {', '.join(removed_from_registry)} from djvite plugin registry."
+                    f"Removed {', '.join(removed_from_registry)} from django-vite-kit plugin registry."
                 )
             )
         else:
@@ -318,7 +323,7 @@ class Command(BaseCommand):
         no_install: bool,
     ) -> None:
         if show_list or not preset_names:
-            self.stdout.write("Available djvite JavaScript presets:\n")
+            self.stdout.write("Available django-vite-kit JavaScript presets:\n")
             for preset in list_presets():
                 pkgs = ", ".join(preset.packages)
                 self.stdout.write(f"  - {preset.name:<10} {preset.description} [{pkgs}]")
@@ -361,7 +366,7 @@ class Command(BaseCommand):
             )
 
         if use_honcho:
-            honcho_bin = get_config("DJVITE_HONCHO_BIN_PATH")
+            honcho_bin = get_config("DJANGO_VITE_KIT_HONCHO_BIN_PATH")
             if not shutil.which(honcho_bin):
                 raise CommandError(
                     f"'{honcho_bin}' is not installed. Install it (e.g. `uv add honcho`) or omit --use-honcho."

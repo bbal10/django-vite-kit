@@ -9,11 +9,11 @@ def pytest_configure() -> None:
         settings.configure(
             SECRET_KEY="test-secret-key",
             DEBUG=True,
-            BASE_DIR=Path("/tmp/djvite-test-project"),
+            BASE_DIR=Path("/tmp/django-vite-kit-test-project"),
             STATIC_URL="/static/",
             INSTALLED_APPS=[
                 "django.contrib.staticfiles",
-                "djvite",
+                "django_vite_kit",
             ],
             TEMPLATES=[
                 {

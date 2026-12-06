@@ -10,7 +10,7 @@ from typing import Any
 
 from django.conf import settings
 
-from djvite.conf import get_config
+from django_vite_kit.conf import get_config
 
 _MANIFEST_CACHE: dict[Path, dict[str, Any]] = {}
 _MANIFEST_LOCK = threading.Lock()
@@ -41,7 +41,7 @@ def get_manifest(
     use_cache: bool | None = None,
 ) -> dict[str, Any]:
     """Load and return the Vite ``manifest.json`` as a dictionary."""
-    path = Path(manifest_path) if manifest_path is not None else Path(get_config("DJVITE_MANIFEST_PATH"))
+    path = Path(manifest_path) if manifest_path is not None else Path(get_config("DJANGO_VITE_KIT_MANIFEST_PATH"))
     should_cache = (not getattr(settings, "DEBUG", False)) if use_cache is None else use_cache
 
     if should_cache:
@@ -53,7 +53,7 @@ def get_manifest(
     if not path.is_file():
         raise ViteManifestError(
             f"Vite manifest not found at '{path}'. "
-            "Run `python manage.py vite build` or set DJVITE_MANIFEST_PATH."
+            "Run `python manage.py vite build` or set DJANGO_VITE_KIT_MANIFEST_PATH."
         )
 
     try:
@@ -142,7 +142,7 @@ def resolve_entry(
         )
 
     prefix = (
-        get_config("DJVITE_STATIC_URL_PREFIX")
+        get_config("DJANGO_VITE_KIT_STATIC_URL_PREFIX")
         if static_prefix is None
         else static_prefix.strip("/")
     )

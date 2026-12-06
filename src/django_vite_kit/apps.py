@@ -11,21 +11,21 @@ def _clear_manifest_cache_on_setting_change(
     setting: str,
     **kwargs: Any,
 ) -> None:
-    if setting == "DEBUG" or setting.startswith(("DJVITE_", "VITE_")):
-        from djvite.manifest import clear_manifest_cache
+    if setting == "DEBUG" or setting.startswith(("DJANGO_VITE_KIT_", "DJVITE_", "VITE_")):
+        from django_vite_kit.manifest import clear_manifest_cache
 
         clear_manifest_cache()
 
 
-class DjviteConfig(AppConfig):
+class DjangoViteKitConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
-    name = "djvite"
-    verbose_name = "Django Vite & Tailwind Connector"
+    name = "django_vite_kit"
+    verbose_name = "Django Vite Kit"
 
     def ready(self) -> None:
-        import djvite.checks  # noqa: F401
+        import django_vite_kit.checks  # noqa: F401
 
         setting_changed.connect(
             _clear_manifest_cache_on_setting_change,
-            dispatch_uid="djvite.clear_manifest_cache_on_setting_change",
+            dispatch_uid="django_vite_kit.clear_manifest_cache_on_setting_change",
         )

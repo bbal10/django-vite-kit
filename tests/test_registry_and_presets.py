@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from djvite.presets import get_preset, list_presets
-from djvite.registry import (
+from django_vite_kit.presets import get_preset, list_presets
+from django_vite_kit.registry import (
     load_registry,
     register_package,
     register_preset,
@@ -45,17 +45,17 @@ def test_register_package_and_unregister(tmp_path: Path) -> None:
     assert "import flatpickr from 'flatpickr'" in plugins_text
     assert "window.flatpickr = flatpickr" in plugins_text
 
-    # index.js now imports ./djvite.plugins.js while preserving user code
+    # index.js now imports ./django-vite-kit.plugins.js while preserving user code
     index_text = index_js.read_text(encoding="utf-8")
-    assert index_text.startswith("import './djvite.plugins.js'\n")
+    assert index_text.startswith("import './django-vite-kit.plugins.js'\n")
     assert "console.log('user code')" in index_text
 
     # Calling again does not duplicate the import
     register_preset(frontend, "alpine")
-    assert index_js.read_text(encoding="utf-8").count("./djvite.plugins.js") == 1
+    assert index_js.read_text(encoding="utf-8").count("./django-vite-kit.plugins.js") == 1
     assert "Alpine.start()" in plugins_path.read_text(encoding="utf-8")
 
-    # Unregistering cleans up djvite.json and regenerates plugins file
+    # Unregistering cleans up django-vite-kit.json and regenerates plugins file
     assert unregister_item(frontend, "flatpickr") is True
     assert unregister_item(frontend, "flatpickr") is False
     assert "flatpickr" not in plugins_path.read_text(encoding="utf-8")

@@ -4,15 +4,15 @@ from pathlib import Path
 from django.template import Context, Template
 from django.test import override_settings
 
-from djvite.manifest import clear_manifest_cache
+from django_vite_kit.manifest import clear_manifest_cache
 
 
 def test_vite_assets_dev_mode() -> None:
     with override_settings(
-        DJVITE_DEV_MODE=True,
-        DJVITE_DEV_SERVER_URL="http://localhost:5173",
+        DJANGO_VITE_KIT_DEV_MODE=True,
+        DJANGO_VITE_KIT_DEV_SERVER_URL="http://localhost:5173",
     ):
-        tpl = Template("{% load djvite %}{% vite_assets %}")
+        tpl = Template("{% load django_vite_kit %}{% vite_assets %}")
         rendered = tpl.render(Context())
 
     assert 'src="http://localhost:5173/@vite/client"' in rendered
@@ -36,11 +36,11 @@ def test_enable_vite_alias_production_mode(tmp_path: Path) -> None:
     )
 
     with override_settings(
-        DJVITE_DEV_MODE=False,
-        DJVITE_MANIFEST_PATH=manifest_file,
-        DJVITE_STATIC_URL_PREFIX="dist",
+        DJANGO_VITE_KIT_DEV_MODE=False,
+        DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file,
+        DJANGO_VITE_KIT_STATIC_URL_PREFIX="dist",
     ):
-        tpl = Template("{% load djvite %}{% enable_vite %}")
+        tpl = Template("{% load django_vite_kit %}{% enable_vite %}")
         rendered = tpl.render(Context())
 
     assert 'src="/static/dist/assets/index-HASH.js"' in rendered
@@ -49,19 +49,19 @@ def test_enable_vite_alias_production_mode(tmp_path: Path) -> None:
 
 
 def test_vite_hmr_client_tag() -> None:
-    with override_settings(DJVITE_DEV_MODE=True, DJVITE_DEV_SERVER_URL="http://localhost:5173"):
-        rendered = Template("{% load djvite %}{% vite_hmr_client %}").render(Context())
+    with override_settings(DJANGO_VITE_KIT_DEV_MODE=True, DJANGO_VITE_KIT_DEV_SERVER_URL="http://localhost:5173"):
+        rendered = Template("{% load django_vite_kit %}{% vite_hmr_client %}").render(Context())
         assert rendered == '<script type="module" src="http://localhost:5173/@vite/client"></script>'
 
-    with override_settings(DJVITE_DEV_MODE=False):
-        rendered = Template("{% load djvite %}{% vite_hmr_client %}").render(Context())
+    with override_settings(DJANGO_VITE_KIT_DEV_MODE=False):
+        rendered = Template("{% load django_vite_kit %}{% vite_hmr_client %}").render(Context())
         assert rendered == ""
 
 
 def test_vite_entry_dev_mode_js_and_css() -> None:
-    with override_settings(DJVITE_DEV_MODE=True, DJVITE_DEV_SERVER_URL="http://localhost:5173"):
-        js_html = Template("{% load djvite %}{% vite_entry 'src/dashboard.js' %}").render(Context())
-        css_html = Template("{% load djvite %}{% vite_entry 'src/print.css' %}").render(Context())
+    with override_settings(DJANGO_VITE_KIT_DEV_MODE=True, DJANGO_VITE_KIT_DEV_SERVER_URL="http://localhost:5173"):
+        js_html = Template("{% load django_vite_kit %}{% vite_entry 'src/dashboard.js' %}").render(Context())
+        css_html = Template("{% load django_vite_kit %}{% vite_entry 'src/print.css' %}").render(Context())
 
     assert 'src="http://localhost:5173/src/dashboard.js"' in js_html
     assert "@vite/client" not in js_html
@@ -84,18 +84,18 @@ def test_vite_entry_production_mode(tmp_path: Path) -> None:
     )
 
     with override_settings(
-        DJVITE_DEV_MODE=False,
-        DJVITE_MANIFEST_PATH=manifest_file,
-        DJVITE_STATIC_URL_PREFIX="dist",
+        DJANGO_VITE_KIT_DEV_MODE=False,
+        DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file,
+        DJANGO_VITE_KIT_STATIC_URL_PREFIX="dist",
     ):
-        rendered = Template("{% load djvite %}{% vite_entry 'src/dashboard.js' %}").render(Context())
+        rendered = Template("{% load django_vite_kit %}{% vite_entry 'src/dashboard.js' %}").render(Context())
 
     assert 'src="/static/dist/assets/dashboard-XYZ.js"' in rendered
     assert 'href="/static/dist/assets/dashboard-XYZ.css"' in rendered
 
 
 def test_vite_data_serializes_json_safely() -> None:
-    tpl = Template('{% load djvite %}{% vite_data payload "chart-data" %}')
+    tpl = Template('{% load django_vite_kit %}{% vite_data payload "chart-data" %}')
     rendered = tpl.render(Context({"payload": {"labels": ["Jan", "Feb"], "xss": "</script>"}}))
 
     assert 'id="chart-data"' in rendered
@@ -128,12 +128,12 @@ def test_production_renders_modulepreload_and_css_only_entry(tmp_path: Path) -> 
     )
 
     with override_settings(
-        DJVITE_DEV_MODE=False,
-        DJVITE_MANIFEST_PATH=manifest_file,
-        DJVITE_STATIC_URL_PREFIX="dist",
+        DJANGO_VITE_KIT_DEV_MODE=False,
+        DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file,
+        DJANGO_VITE_KIT_STATIC_URL_PREFIX="dist",
     ):
-        assets_html = Template("{% load djvite %}{% vite_assets %}").render(Context())
-        css_html = Template("{% load djvite %}{% vite_entry 'src/print.css' %}").render(Context())
+        assets_html = Template("{% load django_vite_kit %}{% vite_assets %}").render(Context())
+        css_html = Template("{% load django_vite_kit %}{% vite_entry 'src/print.css' %}").render(Context())
 
     assert '<link rel="modulepreload" href="/static/dist/assets/vendor-BBB.js">' in assets_html
     assert '<link rel="stylesheet" href="/static/dist/assets/print-CCC.css">' in css_html
@@ -152,22 +152,22 @@ def test_csp_nonce_from_request_and_explicit_argument(tmp_path: Path) -> None:
         csp_nonce = "req-nonce-123"
 
     with override_settings(
-        DJVITE_DEV_MODE=False,
-        DJVITE_MANIFEST_PATH=manifest_file,
-        DJVITE_STATIC_URL_PREFIX="dist",
+        DJANGO_VITE_KIT_DEV_MODE=False,
+        DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file,
+        DJANGO_VITE_KIT_STATIC_URL_PREFIX="dist",
     ):
-        from_req = Template("{% load djvite %}{% vite_assets %}").render(
+        from_req = Template("{% load django_vite_kit %}{% vite_assets %}").render(
             Context({"request": _DummyRequest()})
         )
-        explicit = Template("{% load djvite %}{% vite_assets nonce='explicit-456' %}").render(
+        explicit = Template("{% load django_vite_kit %}{% vite_assets nonce='explicit-456' %}").render(
             Context()
         )
 
     assert 'nonce="req-nonce-123"' in from_req
     assert 'nonce="explicit-456"' in explicit
 
-    with override_settings(DJVITE_DEV_MODE=True, DJVITE_DEV_SERVER_URL="http://localhost:5173"):
-        hmr = Template("{% load djvite %}{% vite_hmr_client %}").render(
+    with override_settings(DJANGO_VITE_KIT_DEV_MODE=True, DJANGO_VITE_KIT_DEV_SERVER_URL="http://localhost:5173"):
+        hmr = Template("{% load django_vite_kit %}{% vite_hmr_client %}").render(
             Context({"request": _DummyRequest()})
         )
     assert hmr == '<script type="module" src="http://localhost:5173/@vite/client" nonce="req-nonce-123"></script>'

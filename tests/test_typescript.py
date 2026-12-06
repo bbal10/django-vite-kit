@@ -6,9 +6,9 @@ from unittest.mock import patch
 from django.core.management import call_command
 from django.test import override_settings
 
-from djvite.conf import get_config, is_typescript_project
-from djvite.registry import register_package, register_preset
-from djvite.scaffolding import scaffold_frontend
+from django_vite_kit.conf import get_config, is_typescript_project
+from django_vite_kit.registry import register_package, register_preset
+from django_vite_kit.scaffolding import scaffold_frontend
 
 
 def test_scaffold_typescript_creates_ts_files(tmp_path: Path) -> None:
@@ -22,9 +22,9 @@ def test_scaffold_typescript_creates_ts_files(tmp_path: Path) -> None:
         target / "index.html",
         target / ".gitignore",
         target / "src" / "style.css",
-        target / "src" / "djvite.ts",
-        target / "src" / "djvite.plugins.ts",
-        target / "src" / "djvite.d.ts",
+        target / "src" / "django-vite-kit.ts",
+        target / "src" / "django-vite-kit.plugins.ts",
+        target / "src" / "django-vite-kit.d.ts",
         target / "src" / "index.ts",
     }
     assert set(result.created) == expected
@@ -43,8 +43,8 @@ def test_conf_auto_detects_typescript_entrypoint(tmp_path: Path) -> None:
     frontend = tmp_path / "frontend"
     scaffold_frontend(frontend, typescript=True)
 
-    with override_settings(BASE_DIR=tmp_path, DJVITE_FRONTEND_DIR=frontend):
-        assert get_config("DJVITE_JS_ENTRYPOINT") == "http://localhost:5173/src/index.ts"
+    with override_settings(BASE_DIR=tmp_path, DJANGO_VITE_KIT_FRONTEND_DIR=frontend):
+        assert get_config("DJANGO_VITE_KIT_JS_ENTRYPOINT") == "http://localhost:5173/src/index.ts"
 
 
 def test_registry_generates_ts_plugins_and_dts_for_ts_project(tmp_path: Path) -> None:
@@ -59,16 +59,16 @@ def test_registry_generates_ts_plugins_and_dts_for_ts_project(tmp_path: Path) ->
     )
     register_preset(frontend, "htmx")
 
-    assert plugins_path == frontend / "src" / "djvite.plugins.ts"
+    assert plugins_path == frontend / "src" / "django-vite-kit.plugins.ts"
     plugins_code = plugins_path.read_text(encoding="utf-8")
     assert "import Chart from 'chart.js/auto'" in plugins_code
     assert "(event as CustomEvent)?.detail" in plugins_code
 
-    dts = (frontend / "src" / "djvite.d.ts").read_text(encoding="utf-8")
+    dts = (frontend / "src" / "django-vite-kit.d.ts").read_text(encoding="utf-8")
     assert "interface Window" in dts
     assert "Chart: typeof import('chart.js/auto').default" in dts
     assert "htmx: typeof import('htmx.org').default" in dts
-    assert "djvite:" in dts
+    assert "djangoViteKit:" in dts
 
 
 def test_vite_init_ts_and_typecheck_commands(tmp_path: Path) -> None:
@@ -77,8 +77,8 @@ def test_vite_init_ts_and_typecheck_commands(tmp_path: Path) -> None:
 
     with override_settings(
         BASE_DIR=tmp_path,
-        DJVITE_FRONTEND_DIR=frontend,
-        DJVITE_MANIFEST_PATH=tmp_path / "static" / "dist" / ".vite" / "manifest.json",
+        DJANGO_VITE_KIT_FRONTEND_DIR=frontend,
+        DJANGO_VITE_KIT_MANIFEST_PATH=tmp_path / "static" / "dist" / ".vite" / "manifest.json",
     ):
         call_command("vite", "init", typescript=True, stdout=out)
         assert "TypeScript" in out.getvalue()
@@ -86,8 +86,8 @@ def test_vite_init_ts_and_typecheck_commands(tmp_path: Path) -> None:
         assert (frontend / "src" / "index.ts").is_file()
 
     with (
-        override_settings(DJVITE_FRONTEND_DIR=frontend),
-        patch("djvite.management.commands.vite.NpmManager") as mock_cls,
+        override_settings(DJANGO_VITE_KIT_FRONTEND_DIR=frontend),
+        patch("django_vite_kit.management.commands.vite.NpmManager") as mock_cls,
     ):
         instance = mock_cls.return_value
         instance.is_npm_installed.return_value = True

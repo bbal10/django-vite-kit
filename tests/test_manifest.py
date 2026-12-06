@@ -4,7 +4,12 @@ from pathlib import Path
 import pytest
 from django.test import override_settings
 
-from djvite.manifest import ViteManifestError, clear_manifest_cache, get_manifest, resolve_entry
+from django_vite_kit.manifest import (
+    ViteManifestError,
+    clear_manifest_cache,
+    get_manifest,
+    resolve_entry,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -44,7 +49,7 @@ def test_resolve_entry_collects_js_and_transitive_css(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    with override_settings(DJVITE_MANIFEST_PATH=manifest_file, DJVITE_STATIC_URL_PREFIX="dist"):
+    with override_settings(DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file, DJANGO_VITE_KIT_STATIC_URL_PREFIX="dist"):
         resolved = resolve_entry("index.html")
 
     assert resolved.js_files == ["dist/assets/index-abc.js"]
@@ -82,7 +87,7 @@ def test_manifest_cache_used_when_debug_false(tmp_path: Path) -> None:
     manifest_file = tmp_path / "manifest.json"
     manifest_file.write_text(json.dumps({"index.html": {"file": "assets/v1.js"}}), encoding="utf-8")
 
-    with override_settings(DEBUG=False, DJVITE_MANIFEST_PATH=manifest_file):
+    with override_settings(DEBUG=False, DJANGO_VITE_KIT_MANIFEST_PATH=manifest_file):
         first = get_manifest()
         manifest_file.write_text(json.dumps({"index.html": {"file": "assets/v2.js"}}), encoding="utf-8")
         second = get_manifest()

@@ -5,12 +5,12 @@ All notable changes to this project will be documented in this file.
 ## [0.2.0] - 2026-12-06
 
 ### Added
-- Django system checks (`djvite.W001`, `djvite.E001`, `djvite.W003`) including `--deploy` validation for `DJVITE_DEV_MODE` and `manifest.json`.
+- Django system checks (`django_vite_kit.W001`, `django_vite_kit.E001`, `django_vite_kit.W003`) including `--deploy` validation for `DJANGO_VITE_KIT_DEV_MODE` and `manifest.json`.
 - Automatic `<link rel="modulepreload">` tags for transitive Vite JS chunks in production builds.
 - Content-Security-Policy (CSP) `nonce` support across `{% vite_assets %}`, `{% enable_vite %}`, `{% vite_entry %}`, and `{% vite_hmr_client %}` (auto-detects `request.csp_nonce` or accepts `nonce=...`).
 - PEP 561 `py.typed` marker for downstream type checking.
 - GitHub Actions CI and PyPI Trusted Publishing release workflows.
-- First-class TypeScript support (`manage.py vite init --ts`, `manage.py vite typecheck`, `src/djvite.d.ts`).
+- First-class TypeScript support (`manage.py vite init --ts`, `manage.py vite typecheck`, `src/django-vite-kit.d.ts`).
 - Built-in JS presets (`alpine`, `htmx`, `sortable`, `chartjs`, `lucide`) and `vite add`/`remove` plugin registry.
 
 ### Fixed

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from djvite.scaffolding import scaffold_frontend
+from django_vite_kit.scaffolding import scaffold_frontend
 
 
 def test_scaffold_frontend_creates_expected_files(tmp_path: Path) -> None:
@@ -14,16 +14,16 @@ def test_scaffold_frontend_creates_expected_files(tmp_path: Path) -> None:
         target / "index.html",
         target / ".gitignore",
         target / "src" / "style.css",
-        target / "src" / "djvite.js",
-        target / "src" / "djvite.plugins.js",
+        target / "src" / "django-vite-kit.js",
+        target / "src" / "django-vite-kit.plugins.js",
         target / "src" / "index.js",
     }
     assert set(result.created) == expected
     assert result.skipped == []
 
-    djvite_js = (target / "src" / "djvite.js").read_text(encoding="utf-8")
-    assert "export function getDjangoData" in djvite_js
-    assert "export function getCsrfToken" in djvite_js
+    helpers_js = (target / "src" / "django-vite-kit.js").read_text(encoding="utf-8")
+    assert "export function getDjangoData" in helpers_js
+    assert "export function getCsrfToken" in helpers_js
 
     pkg = json.loads((target / "package.json").read_text(encoding="utf-8"))
     assert "@tailwindcss/vite" in pkg["dependencies"]
