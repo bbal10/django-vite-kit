@@ -1,0 +1,9 @@
+{% load static %}{% if django_dev %}
+    <script type="module" src="{{ vite_hmr }}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>
+    {% if vite_js_entry %}<script type="module" src="{{ vite_js_entry }}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>{% endif %}
+    {% if vite_css_entry %}<link rel="stylesheet" href="{{ vite_css_entry }}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>{% endif %}
+{% else %}
+    {% for css_file in css_files %}<link rel="stylesheet" href="{% static css_file %}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>{% endfor %}
+    {% for preload_file in preload_files %}<link rel="modulepreload" href="{% static preload_file %}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}>{% endfor %}
+    {% for js_file in js_files %}<script type="module" src="{% static js_file %}"{% if csp_nonce %} nonce="{{ csp_nonce }}"{% endif %}></script>{% endfor %}
+{% endif %}
